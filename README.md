@@ -1,367 +1,143 @@
-# I2C (Inter-Integrated Circuit) Design
+# I²C Controller | RTL Design & ASIC Case Study
 
-##  Project Overview
+[![RTL regression](https://github.com/yagneswarg2005-ux/I2C-DESIGN/actions/workflows/rtl-regression.yml/badge.svg?branch=main)](https://github.com/yagneswarg2005-ux/I2C-DESIGN/actions/workflows/rtl-regression.yml)
+![Language](https://img.shields.io/badge/RTL-Verilog-0A65C9)
+![Verification](https://img.shields.io/badge/Testbench-SystemVerilog-6B46C1)
+![Physical design](https://img.shields.io/badge/ASIC-SAED32-176B55)
+![Flow](https://img.shields.io/badge/EDA-Synopsys-973F98)
 
-This repository contains a comprehensive design and implementation of an **I2C (Inter-Integrated Circuit) interface** developed in **Synopsys** design tools. The I2C protocol is a synchronous, multi-master, multi-slave serial communication protocol widely used in embedded systems and IoT applications for connecting multiple peripheral devices to a microcontroller.
+**A digital hardware project combining an I²C protocol controller, protocol-level verification, and a 32 nm ASIC design case study.** Built to demonstrate FSM design, serial communication, RTL verification, and physical-design interpretation.
 
-This project showcases the complete design flow from schematic design to physical layout implementation, including circuit analysis, timing verification, and area optimization.
+[Controller RTL](rtl/i2c_master.v) · [Self-checking testbench](simulations/testbenches/tb_i2c_master.sv) · [Integration guide](docs/controller_v2.md) · [Original project report](docs/Miniproject%20template-UG_guddu.pdf)
 
----
+## Architecture
 
-##  Design Specifications
-
-### Protocol Specifications
-- **Standard**: I2C (Inter-Integrated Circuit) / TWI (Two-Wire Interface)
-- **Clock Speed**: Supports standard mode (100 kHz) and fast mode (400 kHz)
-- **Bus Voltage**: Standard operation voltage as per design specifications
-- **Number of Ports**: 21
-- **Total Nets**: 106
-- **Total Cells**: 80
-
-### Design Metrics
-
-#### Circuit Complexity
-| Metric | Value |
-|--------|-------|
-| **Number of Combinational Cells** | 61 |
-| **Number of Sequential Cells** | 19 |
-| **Macros/Black Boxes** | 0 |
-| **Buffer/Inverter Cells** | 9 |
-| **Number of References** | 19 |
-
-#### Area Analysis
-| Component | Area (µm²) |
-|-----------|-----------|
-| **Combinational Area** | 132.66 |
-| **Buffer/Inverter Area** | 11.44 |
-| **Non-combinational Area** | 131.39 |
-| **Macro/Black Box Area** | 0.00 |
-| **Net Interconnect Area** | 53.40 |
-| **Total Cell Area** | 264.06 |
-| **Total Area** | 317.46 |
-
- 
-
-**Critical Path Details:**
-| Endpoint | Delay (ns) |
-|----------|-----------|
-| sda_en_reg/CLK (DFFARX1_RVT) | 0.00 |
-| sda_en_reg/Q (DFFARX1_RVT) | 0.23 |
-| sda_tri/Y (TNBUFFX1_RVT) | 0.10 |
-| sda (output) | 0.33 |
-
-**Data Arrival Time**: 0.33 ns
-
-### Circuit Architecture
-
-The I2C design comprises several key functional blocks:
-
-#### 1. **Data Path**
-- Shift registers for data manipulation
-- Multiplexers for data routing
-- Control logic for data flow management
-
-#### 2. **Control Logic**
-- State machines for I2C protocol control
-- Counter circuits (bit counter, byte counter)
-- Enable/disable logic blocks
-
-#### 3. **Output Drivers**
-- SDA (Serial Data Line) drivers with tri-state control
-- SCL (Serial Clock Line) drivers with tri-state control
-- Pull-up resistor simulation through current limiting
-
-#### 4. **Input Buffers**
-- Schmitt trigger inputs for noise immunity
-- Input conditioning logic
-- Synchronization flip-flops
-
-#### 5. **Storage Elements**
-- Data registers (shift_reg[0], shift_reg[5], shift_reg[7])
-- State registers (state_reg[0], state_reg[1], state_reg[2])
-- Bit count register (bit_cnt_reg[0], bit_cnt_reg[1], bit_cnt_reg[2])
-- Status registers (busy_reg)
-
-#### 6. **Utility Blocks**
-- Tri-state control logic (sda_tri, sda_out_reg)
-- Clock enable/disable logic
-- Reset and enable circuitry
-
----
-
-##  Design Implementation Details
-
-### Technology & Tools
-- **Design Tool**: Synopsys Cadence IC Compiler II
-- **Standard Cell Library**: saed32rvt (32nm SAED technology)
-- **Design Language**: Verilog/VHDL synthesizable RTL
-- **Synthesis Tool**: Design Compiler
-- **Place & Route**: IC Compiler II
-
-### Block Window Hierarchy
-The design is organized in a hierarchical structure with the following key instances:
-
-**Primary Frame**: DFFARX1_RVT (D Flip-Flop with Async Reset)
-- Multiple instances used for register implementation
-- Library cells from saed32rvt standard cell library
-
-**Combinational Logic**:
-- AND/OR/NOR logic gates
-- Multiplexer cells (MUX41x1_RV)
-- Inverter/Buffer cells (TNBUFFX1_RVT, TNBUFFX2_RVT)
-- Tri-state buffer arrays (DFFASX1_RVT, DFFSX1_RVT)
-
-### Physical Layout
-- **Design File**: i2c_LB2c_placement.design
-- **Placement Status**: Completed with design planning
-- **Layer Technology**: Advanced node (32nm)
-- **Routing Resource**: Optimized for interconnect area minimization
-
----
-
-## 🔌 Pin Configuration
-
-### Port List (21 Total Ports)
-
-**Clock & Reset**
-- `CLK` - System Clock Input
-- Reset signals (active low)
-
-**Serial Interface**
-- `SDA` - Serial Data Line (bidirectional, open-drain)
-- `SCL` - Serial Clock Line (bidirectional, open-drain)
-
-**Control Signals**
-- Enable/Disable inputs
-- Start/Stop condition generation
-- Transmission mode controls
-
-**Data Signals**
-- Input data signals
-- Output data signals
-- Status flags
-
-**Power & Ground**
-- VDD - Power Supply
-- VSS - Ground
-
----
-
-##  Design Flow
-
-```
-Specification
-    ↓
-RTL Design (Verilog)
-    ↓
-Synthesis (Design Compiler)
-    ↓
-Gate-Level Netlist
-    ↓
-Placement & Routing (IC Compiler II)
-    ↓
-Physical Layout (GDS II)
-    ↓
-DRC/LVS Verification
-    ↓
-Timing Analysis & Sign-Off
-    ↓
-Final Silicon Layout
+```mermaid
+flowchart LR
+    H["Host\naddress, R/W, data, start"] --> FSM["Transaction FSM\nSTART → address → byte → STOP"]
+    FSM --> D["SCL timing / stretch wait"]
+    FSM <--> R["Shift register + bit counter"]
+    D --> SCL["SCL · 0 / Z"]
+    R --> SDA["SDA · 0 / Z"]
+    SCL --> SYNC["Bus input synchronizers"]
+    SDA --> SYNC
+    SYNC --> FSM
+    FSM --> OUT["busy · done · nack · rx_data"]
 ```
 
----
+### What the enhanced RTL implements
 
-##  Repository Structure
+| Capability | Implementation |
+|---|---|
+| Addressing | 7-bit address + R/W bit, MSB first |
+| Write / read | One data byte per transaction |
+| START / STOP | Separate low/high timing phases |
+| ACK / NACK | Address ACK, data ACK, final read NACK |
+| Open-drain I/O | Both SCL and SDA drive low or release only |
+| Clock stretching | Wait for external SCL to rise |
+| Timing | Independently configurable low/high cycle counts |
+| Host interface | Captured command, busy, done pulse, sticky NACK |
 
-```
-I2C-DESIGN/
-├── README.md                          # Project documentation
-├── docs/
-│   ├── design_specs.md               # Detailed specifications
-│   ├── architecture.md               # System architecture
-│   ├── timing_report.txt             # Timing analysis results
-│   └── area_report.txt               # Area optimization report
-├── schematics/
-│   ├── i2c_design.sch                # Schematic files
-│   └── i2c_design_netlist.v          # Gate-level netlist
-├── layout/
-│   ├── placement/                    # Placement design files
-│   ├── routing/                      # Routed layout
-│   └── gds/                          # Final GDS II files
-├── simulations/
-│   ├── testbenches/                  # Testbench files
-│   ├── vectors/                      # Test vectors
-│   └── results/                      # Simulation waveforms
-├── scripts/
-│   ├── synthesis.tcl                 # Design Compiler scripts
-│   ├── placement_routing.tcl         # IC Compiler II scripts
-│   └── analysis.tcl                  # Analysis scripts
-├── reports/
-│   ├── area_report.rpt               # Area breakdown
-│   ├── timing_report.rpt             # Timing analysis
-│   ├── power_report.rpt              # Power analysis
-│   └── qor_report.rpt                # Quality of Results
-├── LICENSE                           # MIT/Apache/Your choice
-├── .gitignore                        # Git ignore patterns
-└── CHANGELOG.md                      # Version history
-```
+The enhanced RTL is separate from the original implementation so the original ASIC case study remains traceable.
 
----
+## Original physical-design case study
 
-##  Key Features
+The original project documents the use of Synopsys Design Compiler / IC Compiler II with the SAED32 RVT standard-cell library. These numbers are **historical, user-reported project figures**, not measurements of the enhanced controller.
 
- **Complete I2C Protocol Implementation**
-- Master and Slave mode support
-- Standard and Fast mode operation
-- Open-drain output drivers
-- Clock stretching support
+| Metric | Reported value |
+|---|---:|
+| Technology | SAED 32 nm |
+| Total standard cells | 80 |
+| Combinational / sequential | 61 / 19 |
+| Cell area | 264.06 µm² |
+| Estimated total area | 317.46 µm² |
+| Example clock-to-SDA output path | 0.33 ns |
 
- **Optimized Design**
-- Area-efficient layout (317.46 µm² total)
-- Minimal routing congestion
-- Optimized timing paths
+The 0.33 ns output-path figure alone does **not** establish core Fmax, timing closure across all corners, or I²C electrical compliance. Raw signoff files are not included; the enhanced RTL has not been re-synthesized in SAED32.
 
- **Robust Architecture**
-- Input noise immunity with Schmitt triggers
-- Synchronization logic for clock domains
-- Error detection and handling
+<details>
+<summary>Original simulation waveform preview</summary>
 
- **Verification Complete**
-- Timing closure achieved
-- DRC/LVS compliance
-- Functional simulation validated
+![Original I2C simulation waveform](simulations/testbenches/preview.webp)
 
----
+This is an existing project artifact, not a waveform produced by the enhanced testbench.
+</details>
 
-##  Performance Metrics
+## Run the regression
 
-### Timing Performance
-- **Maximum Frequency**: Supports up to 400 kHz (Fast Mode) and 100 kHz (Standard Mode)
-- **Setup Time**: < 0.23 ns
-- **Clock-to-Q Delay**: < 0.10 ns
-- **Maximum Path Delay**: 0.33 ns
+Install Icarus Verilog and `vvp`, then run from the repository root (Linux/macOS/WSL):
 
-### Power Characteristics
-- **Standard Cell Library**: Characterized at tt (typical) conditions
-- **Temperature**: 78°C (thermal corner)
-- **Voltage**: 0.78V (nominal operating point)
-
----
-
-##  Design Tools Used
-
-| Tool | Version | Purpose |
-|------|---------|---------|
-| **Synopsys IC Compiler II** | W-2024.09 | Place & Route |
-| **Design Compiler** | Latest | RTL Synthesis |
-| **Cadence Virtuoso** | Optional | Schematic Capture |
-| **Standard Cell Library** | saed32rvt | 32nm Technology |
-
----
-
-##  Documentation
-
-### Inside This Repository
-- **design_specs.md** - Comprehensive I2C specification details
-- **architecture.md** - Detailed block-level architecture
-- **timing_report.txt** - Full timing analysis results
-- **CHANGELOG.md** - Version history and updates
-
-### External Resources
-- [I2C Protocol Specification (NXP)](https://www.nxp.com/docs/en/user-manual/UM10204.pdf)
-- [Synopsys IC Compiler II User Guide](https://www.synopsys.com)
-- [SAED32 Technology Documentation](https://www.synopsys.com)
-
----
-
-##  Getting Started
-
-### Prerequisites
-- Synopsys Cadence IC Compiler II (or equivalent layout tool)
-- Design Compiler for synthesis
-- Standard cell library: saed32rvt_tt0p78vn40c
-
-### Simulation
 ```bash
-# To run simulation (if testbenches available)
-cd rtl_simulations/
-# Use your favorite simulator (VCS, ModelSim, etc.)
-source vcs_command/
+make test
 ```
 
-### Synthesis
+Or use any terminal with Icarus installed:
+
 ```bash
-# Run design compiler synthesis
-cd DC/
-dc_shell -f synthesis.tcl
-source run_dc.tcl
+mkdir build
+iverilog -g2012 -Wall -s tb_i2c_master -o build/i2c_master.vvp rtl/i2c_master.v simulations/testbenches/tb_i2c_master.sv
+vvp build/i2c_master.vvp
 ```
 
-### Place & Routing
+Open the generated waveform in GTKWave:
+
 ```bash
-# Run IC Compiler II for P&R
-cd scripts/
-icc2_shell -f placement_routing.tcl
+gtkwave build/i2c_master.vcd
 ```
 
----
+**Verified regression:** all eight self-checking transactions passed in [GitHub Actions](https://github.com/yagneswarg2005-ux/I2C-DESIGN/actions/runs/50623504959) (20 December 2026). The run also uploaded a VCD waveform artifact. The testbench aborts with a nonzero exit status on any mismatch.
 
-##  Design Verification Checklist
+| Verification scenario | Checks |
+|---|---|
+| Successful write | Address, R/W, data, both ACK slots, STOP |
+| Address NACK | Abort data phase and report NACK |
+| Write data NACK | Report error after the data byte |
+| Stretched write | Target can hold SCL low |
+| Successful read | Actual returned byte and final controller NACK |
+| Read address NACK | No read data phase; clean STOP |
+| Stretched read | Read with address ACK clock stretch |
+| Write after a previous transaction | Reuse of the controller |
 
-- [x] Schematic Design Complete
-- [x] RTL to Netlist Synthesis
-- [x] Placement & Routing
-- [x] Timing Analysis & Closure
-- [x] Area Optimization
-- [x] DRC/LVS Verification
-- [x] Functional Simulation
-- [ ] Post-Route Simulation (Optional)
-- [ ] Power Analysis & Optimization
-- [ ] Formal Verification (Optional)
+Each transaction also checks the busy/done contract, captured inputs, ignored busy-time requests, and idle bus. Expected final message: `RESULT: PASS (8 transactions)`. This is a functional RTL regression, not protocol electrical or ASIC signoff.
 
----
+## Integration at a glance
 
-##  Contributing
+```verilog
+i2c_master #(.LOW_CYCLES(250), .HIGH_CYCLES(250)) u_i2c (
+    .clk(clk), .rst_n(rst_n),
+    .start(start), .addr(slave_addr), .read(read_enable),
+    .tx_data(tx_byte), .rx_data(rx_byte),
+    .busy(busy), .done(done), .nack(nack),
+    .scl(scl), .sda(sda)
+);
+```
 
-Contributions are welcome! For major changes:
-1. Fork the repository
-2. Create a feature branch
-3. Commit your changes
-4. Push to the branch
-5. Create a Pull Request
+For a 50 MHz host clock the example targets approximately 100 kHz or slightly slower on an ideal bus due to FSM and synchronization overhead. Real boards need appropriate external pull-up resistors and I/O voltage compatibility. See the [integration guide](docs/controller_v2.md) for timing and interface details.
 
----
+## Repository map
 
-##  License
+| Path | Purpose |
+|---|---|
+| [rtl/i2c_master.v](rtl/i2c_master.v) | Enhanced synthesizable controller |
+| [simulations/testbenches/tb_i2c_master.sv](simulations/testbenches/tb_i2c_master.sv) | Portable self-checking regression |
+| [Makefile](Makefile) | Reproducible simulation command |
+| [docs/controller_v2.md](docs/controller_v2.md) | Interface contract, architecture and limitations |
+| [schematics/i2c.v](schematics/i2c.v) | Original RTL (preserved) |
+| [simulations/testbenches/i2c_tb.v](simulations/testbenches/i2c_tb.v) | Original simulator-specific testbench |
+| [docs/Miniproject template-UG_guddu.pdf](docs/Miniproject%20template-UG_guddu.pdf) | Original academic project report |
+| [reports/timing_analysis_report.md](reports/timing_analysis_report.md) | Original historical timing narrative |
+| [CHANGELOG.md](CHANGELOG.md) | Project history |
 
-This project is licensed under the MIT License - see the LICENSE file for details.
+## Engineering scope
 
----
+This is a single-controller, single-byte I²C implementation. It does not implement multi-controller arbitration, target (slave) mode, 10-bit addressing, repeated START, burst transfers, bus recovery or clock-stretch timeouts. Electrical and physical-design signoff are outside the enhanced RTL verification scope.
 
-##  Author
+Next steps: multi-byte register accesses, repeated START, formal protocol properties, then re-synthesis and timing/area comparison with the original design.
 
-**Designer**: yagneswarg2005-ux  
-**Design Date**: April 17, 2026  
-**Current Version**: W-2024.09
+## Author
 
----
+**Yagneswar** · VLSI / RTL design
 
-##  Support & Contact
+Reference: [NXP I²C bus specification (UM10204)](https://www.nxp.com/docs/en/user-manual/UM10204.pdf).
 
-For questions or issues related to this I2C design:
-- Open an Issue in this repository
-- Check existing documentation in `/docs`
-- Review the design reports in `/reports`
-
----
-
-##  References
-
-- I2C Bus Specification Version 2.1 (NXP)
-- 32nm SAED Standard Cell Library Documentation
-- Synopsys Tool Documentation and User Guides
-- Digital Design Best Practices for VLSI Implementation
-
----
- 
-
+Feedback and reproducible bug reports are welcome through [GitHub Issues](../../issues).

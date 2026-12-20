@@ -1,0 +1,27 @@
+name: RTL regression
+on:
+  push:
+    branches: [main, portfolio/i2c-controller]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Icarus Verilog
+        run: sudo apt-get update && sudo apt-get install -y iverilog
+      - name: Run self-checking regression
+        run: make test
+      - name: Upload simulation waveform
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: i2c-waveform
+          path: build/i2c_master.vcd
