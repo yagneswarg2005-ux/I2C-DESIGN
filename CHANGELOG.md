@@ -1,5 +1,13 @@
 # Changelog
 
+## Enhanced controller — proposed portfolio update (2026-12-20)
+
+- Separate single-controller read/write RTL with open-drain bus, stretch handling and observable status.
+- Portable eight-case self-checking regression and VCD generation.
+- Updated README and integration guide; distinguished historical ASIC metrics from the new implementation.
+- Original RTL, testbench, PDF and waveform are preserved.
+
+---
 All notable changes to the I2C Design project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),

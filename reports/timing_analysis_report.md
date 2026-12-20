@@ -1,3 +1,5 @@
+> **Historical documentation:** The following original project material is preserved for provenance. It contains intended or reported capabilities, not verified behavior or signoff evidence for the enhanced RTL. See [the enhanced controller scope](../docs/controller_v2.md) and [README](../README.md).
+
 # I2C Design - Timing Analysis Report
 
 **Design**: i2c (Inter-Integrated Circuit Controller)  
