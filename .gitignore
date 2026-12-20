@@ -204,3 +204,9 @@ core.*
 !scripts/
 !LICENSE
 !README.md
+# Track hand-written RTL while ignoring generated Verilog netlists
+!rtl/**/*.v
+!schematics/**/*.v
+!simulations/testbenches/**/*.v
+*.vvp
+*.vcd

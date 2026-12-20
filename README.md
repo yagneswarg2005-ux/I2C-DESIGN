@@ -1,5 +1,6 @@
 # I²C Controller | RTL Design & ASIC Case Study
 
+[![RTL regression](https://github.com/yagneswarg2005-ux/I2C-DESIGN/actions/workflows/rtl-regression.yml/badge.svg?branch=main)](https://github.com/yagneswarg2005-ux/I2C-DESIGN/actions/workflows/rtl-regression.yml)
 ![Language](https://img.shields.io/badge/RTL-Verilog-0A65C9)
 ![Verification](https://img.shields.io/badge/Testbench-SystemVerilog-6B46C1)
 ![Physical design](https://img.shields.io/badge/ASIC-SAED32-176B55)
@@ -84,7 +85,7 @@ Open the generated waveform in GTKWave:
 gtkwave build/i2c_master.vcd
 ```
 
-The testbench is designed to exercise these eight cases and abort with a nonzero exit status on any mismatch.
+**Verified regression:** all eight self-checking transactions passed in [GitHub Actions](https://github.com/yagneswarg2005-ux/I2C-DESIGN/actions/runs/50623504959) (20 December 2026). The run also uploaded a VCD waveform artifact. The testbench aborts with a nonzero exit status on any mismatch.
 
 | Verification scenario | Checks |
 |---|---|
@@ -97,7 +98,7 @@ The testbench is designed to exercise these eight cases and abort with a nonzero
 | Stretched read | Read with address ACK clock stretch |
 | Write after a previous transaction | Reuse of the controller |
 
-Each transaction also checks the busy/done contract, captured inputs, ignored busy-time requests, and idle bus. Expected final message: `RESULT: PASS (8 transactions)`. See the workflow result for actual automated status where available; this README does not claim unexecuted tests have passed.
+Each transaction also checks the busy/done contract, captured inputs, ignored busy-time requests, and idle bus. Expected final message: `RESULT: PASS (8 transactions)`. This is a functional RTL regression, not protocol electrical or ASIC signoff.
 
 ## Integration at a glance
 
