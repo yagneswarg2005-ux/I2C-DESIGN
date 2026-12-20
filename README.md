@@ -42,6 +42,8 @@ The enhanced RTL is separate from the original implementation so the original AS
 
 ## Original physical-design case study
 
+Additional reference: [I²C project PDF](docs/i2c.pdf).
+
 The original project documents the use of Synopsys Design Compiler / IC Compiler II with the SAED32 RVT standard-cell library. These numbers are **historical, user-reported project figures**, not measurements of the enhanced controller.
 
 | Metric | Reported value |
